@@ -1,0 +1,650 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taj Hotel Digital Menu</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #111;
+    color: white;
+}
+
+header {
+    text-align: center;
+    padding: 35px 15px;
+    background: linear-gradient(135deg, #000, #45351c);
+    border-bottom: 2px solid #c9a45c;
+}
+
+header h1 {
+    font-family: Georgia, serif;
+    color: #e6c16b;
+    font-size: 42px;
+}
+
+header p {
+    color: #ddd;
+    margin-top: 10px;
+}
+
+.search {
+    display: flex;
+    gap: 10px;
+    padding: 20px;
+    max-width: 1100px;
+    margin: auto;
+}
+
+input, select {
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #c9a45c;
+    background: #222;
+    color: white;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+}
+
+nav {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 15px;
+    max-width: 1100px;
+    margin: auto;
+}
+
+nav button {
+    background: #222;
+    border: 1px solid #c9a45c;
+    color: #e6c16b;
+    padding: 10px 18px;
+    border-radius: 25px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+nav button.active,
+nav button:hover {
+    background: #c9a45c;
+    color: black;
+}
+
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+.section-title {
+    color: #e6c16b;
+    font-family: Georgia, serif;
+    margin: 30px 0 18px;
+    border-bottom: 1px solid #66512c;
+    padding-bottom: 10px;
+}
+
+.items {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 20px;
+}
+
+.item {
+    background: #1d1d1d;
+    border: 1px solid #80652e;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: 0.3s;
+}
+
+.item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 20px #c9a45c33;
+}
+
+.item img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    display: block;
+}
+
+.info {
+    padding: 15px;
+}
+
+.info h3 {
+    color: #f3d58c;
+    margin-bottom: 8px;
+}
+
+.info p {
+    color: #ccc;
+    font-size: 13px;
+    line-height: 1.5;
+    min-height: 38px;
+}
+
+.price {
+    color: #e6c16b;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+.tag {
+    color: #8cda9c;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+footer {
+    text-align: center;
+    padding: 35px;
+    color: #c9a45c;
+    border-top: 1px solid #66512c;
+    margin-top: 40px;
+}
+
+@media(max-width: 500px) {
+    header h1 {
+        font-size: 34px;
+    }
+
+    .search {
+        flex-direction: column;
+    }
+
+    .items {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .item img {
+        height: 130px;
+    }
+
+    .info {
+        padding: 10px;
+    }
+
+    .info h3 {
+        font-size: 14px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>TAJ HOTEL</h1>
+    <p>Hospitality • Taste • Comfort</p>
+    <p>Welcome to our dining experience</p>
+</header>
+
+<div class="search">
+    <input id="search" placeholder="Search food or drinks...">
+    <select id="sort">
+        <option value="default">Recommended</option>
+        <option value="low">Price: Low to High</option>
+        <option value="high">Price: High to Low</option>
+    </select>
+</div>
+
+<nav id="categories"></nav>
+
+<main id="menu"></main>
+
+<footer>
+    Thank you for dining with us.<br>
+    TAJ HOTEL • QUALITY & COMFORT
+</footer>
+
+<script>
+
+// FOOD AND DRINK IMAGES ARE INCLUDED IN THE CODE
+// Internet connection is required to load online photos.
+// Sample prices in Bhutanese Ngultrum.
+
+const dishes = [
+
+{
+name:"Ema Datshi",
+description:"Bhutanese chillies cooked with cheese",
+category:"Bhutanese Cuisine",
+price:250,
+tag:"Vegetarian",
+image:"https://images.unsplash.com/photo-1547592180-85f173990554"
+},
+
+{
+name:"Kewa Datshi",
+description:"Potatoes cooked with Bhutanese cheese",
+category:"Bhutanese Cuisine",
+price:220,
+tag:"Vegetarian",
+image:"https://images.unsplash.com/photo-1545247181-516773cae754"
+},
+
+{
+name:"Jasha Maru",
+description:"Traditional Bhutanese spicy chicken",
+category:"Bhutanese Cuisine",
+price:350,
+image:"https://images.unsplash.com/photo-1603894584373-5ac82b2ae398"
+},
+
+{
+name:"Phaksha Paa",
+description:"Pork cooked with chillies and radish",
+category:"Bhutanese Cuisine",
+price:400,
+image:"https://images.unsplash.com/photo-1432139555190-58524dae6a55"
+},
+
+{
+name:"Hoentay",
+description:"Buckwheat dumplings with cheese filling",
+category:"Bhutanese Cuisine",
+price:280,
+tag:"Vegetarian",
+image:"https://images.unsplash.com/photo-1563245372-f21724e3856d"
+},
+
+{
+name:"Butter Chicken",
+description:"Chicken in creamy tomato gravy",
+category:"Indian Cuisine",
+price:420,
+image:"https://images.unsplash.com/photo-1603894584373-5ac82b2ae398"
+},
+
+{
+name:"Paneer Butter Masala",
+description:"Paneer in rich buttery tomato sauce",
+category:"Indian Cuisine",
+price:360,
+tag:"Vegetarian",
+image:"https://images.unsplash.com/photo-1631452180519-c014fe946bc7"
+},
+
+{
+name:"Chicken Biryani",
+description:"Fragrant basmati rice with spiced chicken",
+category:"Indian Cuisine",
+price:420,
+image:"https://images.unsplash.com/photo-1563379091339-03246963d96c"
+},
+
+{
+name:"Dal Makhani",
+description:"Creamy slow-cooked black lentils",
+category:"Indian Cuisine",
+price:300,
+tag:"Vegetarian",
+image:"https://images.unsplash.com/photo-1546833999-b9f581a1996d"
+},
+
+{
+name:"Garlic Naan",
+description:"Indian flatbread with garlic and butter",
+category:"Indian Cuisine",
+price:120,
+tag:"Vegetarian",
+image:"https://images.unsplash.com/photo-1601050690597-df0568f70950"
+},
+
+{
+name:"Margherita Pizza",
+description:"Italian pizza with tomato, cheese and basil",
+category:"Italian Cuisine",
+price:380,
+tag:"Vegetarian",
+image:"https://images.unsplash.com/photo-1574071318508-1cdbab80d002"
+},
+
+{
+name:"Pasta Alfredo",
+description:"Creamy white sauce pasta",
+category:"Italian Cuisine",
+price:380,
+tag:"Vegetarian",
+image:"https://images.unsplash.com/photo-1645112411341-6c4fd023714a"
+},
+
+{
+name:"Spaghetti Bolognese",
+description:"Spaghetti with rich Italian meat sauce",
+category:"Italian Cuisine",
+price:420,
+image:"https://images.unsplash.com/photo-1551183053-bf91a1d81141"
+},
+
+{
+name:"Lasagna",
+description:"Layered pasta with cheese and sauce",
+category:"Italian Cuisine",
+price:480,
+image:"https://images.unsplash.com/photo-1574894709920-11b28e7367e3"
+},
+
+{
+name:"Garlic Bread",
+description:"Toasted bread with garlic butter and herbs",
+category:"Italian Cuisine",
+price:180,
+tag:"Vegetarian",
+image:"https://images.unsplash.com/photo-1619531040576-f9416740661b"
+},
+
+{
+name:"Chocolate Milkshake",
+description:"Creamy chocolate milkshake",
+category:"Milkshakes",
+price:220,
+image:"https://images.unsplash.com/photo-1572490122747-3968b75cc699"
+},
+
+{
+name:"Strawberry Milkshake",
+description:"Sweet and creamy strawberry shake",
+category:"Milkshakes",
+price:220,
+image:"https://images.unsplash.com/photo- strawberry"
+},
+
+{
+name:"Oreo Milkshake",
+description:"Chocolate cookie milkshake",
+category:"Milkshakes",
+price:280,
+image:"https://images.unsplash.com/photo-1572490122747-3968b75cc699"
+},
+
+{
+name:"Mango Milkshake",
+description:"Fresh mango blended with creamy milk",
+category:"Milkshakes",
+price:240,
+image:"https://images.unsplash.com/photo-1546173159-315724a31696"
+},
+
+{
+name:"KitKat Milkshake",
+description:"Chocolate shake with KitKat",
+category:"Milkshakes",
+price:280,
+image:"https://images.unsplash.com/photo-1572490122747-3968b75cc699"
+},
+
+{
+name:"Iced Coffee",
+description:"Chilled coffee served over ice",
+category:"Drinks",
+price:220,
+image:"https://images.unsplash.com/photo-1461023058943-07fcbe16d735"
+},
+
+{
+name:"Lemon Soda",
+description:"Refreshing lemon soda",
+category:"Drinks",
+price:120,
+image:"https://images.unsplash.com/photo-1513558161293-cdaf765edfd4"
+},
+
+{
+name:"Fresh Orange Juice",
+description:"Freshly squeezed orange juice",
+category:"Drinks",
+price:200,
+image:"https://images.unsplash.com/photo-1613478223719-2ab802602423"
+},
+
+{
+name:"Mint Mojito",
+description:"Mint, lime and refreshing soda mocktail",
+category:"Drinks",
+price:220,
+image:"https://images.unsplash.com/photo-1513558161293-cdaf765edfd4"
+},
+
+{
+name:"Soft Drinks",
+description:"Coke, Sprite, Fanta and other chilled drinks",
+category:"Drinks",
+price:100,
+image:"https://images.unsplash.com/photo-1581636625402-29b2a704ef13"
+},
+
+{
+name:"French Fries",
+description:"Golden crispy fries",
+category:"Snacks",
+price:150,
+tag:"Vegetarian",
+image:"https://images.unsplash.com/photo-1573080496219-bb080dd4f877"
+},
+
+{
+name:"Chicken Burger",
+description:"Chicken patty with lettuce and house sauce",
+category:"Snacks",
+price:320,
+image:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd"
+},
+
+{
+name:"Chicken Momos",
+description:"Steamed dumplings filled with chicken",
+category:"Starters",
+price:220,
+image:"https://images.unsplash.com/photo-1563245372-f21724e3856d"
+},
+
+{
+name:"Chicken Chilli",
+description:"Crispy chicken tossed with peppers and spices",
+category:"Starters",
+price:280,
+image:"https://images.unsplash.com/photo-1603894584373-5ac82b2ae398"
+},
+
+{
+name:"Chocolate Brownie",
+description:"Rich chocolate brownie",
+category:"Desserts",
+price:180,
+image:"https://images.unsplash.com/photo-1606313564200-e75d5e30476c"
+},
+
+{
+name:"Fruit Salad",
+description:"Fresh seasonal fruit selection",
+category:"Desserts",
+price:160,
+image:"https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea"
+}
+
+];
+
+const categories = [
+"All",
+...new Set(dishes.map(d => d.category))
+];
+
+let selectedCategory = "All";
+
+const categoryContainer =
+document.getElementById("categories");
+
+const menuContainer =
+document.getElementById("menu");
+
+const searchInput =
+document.getElementById("search");
+
+const sortSelect =
+document.getElementById("sort");
+
+function createCategories() {
+
+categoryContainer.innerHTML = "";
+
+categories.forEach(category => {
+
+const button = document.createElement("button");
+
+button.textContent = category;
+
+if(category === selectedCategory) {
+button.classList.add("active");
+}
+
+button.onclick = () => {
+selectedCategory = category;
+createCategories();
+displayMenu();
+};
+
+categoryContainer.appendChild(button);
+
+});
+
+}
+
+function displayMenu() {
+
+const searchTerm =
+searchInput.value.toLowerCase().trim();
+
+let filtered = dishes.filter(d => {
+
+const matchesCategory =
+selectedCategory === "All" ||
+d.category === selectedCategory;
+
+const matchesSearch =
+d.name.toLowerCase().includes(searchTerm) ||
+d.description.toLowerCase().includes(searchTerm) ||
+d.category.toLowerCase().includes(searchTerm);
+
+return matchesCategory && matchesSearch;
+
+});
+
+if(sortSelect.value === "low") {
+filtered.sort((a,b) => a.price - b.price);
+}
+
+if(sortSelect.value === "high") {
+filtered.sort((a,b) => b.price - a.price);
+}
+
+menuContainer.innerHTML = "";
+
+if(filtered.length === 0) {
+menuContainer.innerHTML =
+"<p>No items found.</p>";
+return;
+}
+
+const grouped = {};
+
+filtered.forEach(d => {
+
+if(!grouped[d.category]) {
+grouped[d.category] = [];
+}
+
+grouped[d.category].push(d);
+
+});
+
+Object.entries(grouped).forEach(([category, items]) => {
+
+const section = document.createElement("section");
+
+const title = document.createElement("h2");
+title.className = "section-title";
+title.textContent = category;
+
+const container = document.createElement("div");
+container.className = "items";
+
+items.forEach(d => {
+
+const card = document.createElement("article");
+card.className = "item";
+
+const img = document.createElement("img");
+img.src = d.image;
+img.alt = d.name;
+img.loading = "lazy";
+
+img.onerror = function() {
+this.style.display = "none";
+};
+
+const info = document.createElement("div");
+info.className = "info";
+
+const name = document.createElement("h3");
+name.textContent = d.name;
+
+const desc = document.createElement("p");
+desc.textContent = d.description;
+
+const price = document.createElement("div");
+price.className = "price";
+price.textContent = "Nu. " + d.price;
+
+info.append(name, desc);
+
+if(d.tag) {
+const tag = document.createElement("div");
+tag.className = "tag";
+tag.textContent = d.tag;
+info.appendChild(tag);
+}
+
+info.appendChild(price);
+
+card.append(img, info);
+
+container.appendChild(card);
+
+});
+
+section.append(title, container);
+
+menuContainer.appendChild(section);
+
+});
+
+}
+
+searchInput.addEventListener("input", displayMenu);
+sortSelect.addEventListener("change", displayMenu);
+
+createCategories();
+displayMenu();
+
+</script>
+
+</body>
+</html>
